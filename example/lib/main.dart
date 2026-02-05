@@ -5,7 +5,7 @@ import 'package:credo_flutter/credo_flutter.dart';
 
 void main() {
   CredoCheckout.configure(
-    publicKey: '0PUB0123v80AzP7kLEP2EQUGjG82Fz17',
+    publicKey: 'pk_demo_xxx',
     environment: CredoEnvironment.demo,
     debug: true,
   );
