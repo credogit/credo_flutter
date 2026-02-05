@@ -47,18 +47,64 @@ class TransactionDetails {
 
   /// Parse from gateway postMessage data payload.
   factory TransactionDetails.fromMap(Map<String, dynamic> data) {
+    // Extract query params from callbackUrl as fallback source
+    final callbackUrl = data['callbackUrl'] as String?;
+    final callbackParams = _parseCallbackUrl(callbackUrl);
+
+    // Try data fields first, then fallback to callback URL params
+    final reference = _parseString(data['reference']) ??
+        _parseString(data['businessRef']) ??
+        _parseString(callbackParams['reference']);
+
+    final transRef = _parseString(data['transRef']) ??
+        _parseString(data['credoReference']) ??
+        _parseString(callbackParams['transRef']);
+
+    final amount = _parseDouble(data['transAmount']) ??
+        _parseDouble(data['amount']) ??
+        _parseDouble(callbackParams['transAmount']);
+
+    final processorFee = _parseDouble(data['processorFee']) ??
+        _parseDouble(callbackParams['processorFee']);
+
+    final message = _parseString(data['errorMessage']) ??
+        _parseString(data['message']) ??
+        _parseString(callbackParams['errorMessage']);
+
+    final currency = _parseString(data['currency']) ??
+        _parseString(callbackParams['currency']);
+
+    final status = _parseInt(data['status']) ?? _parseInt(callbackParams['status']);
+
     return TransactionDetails(
-      reference: data['reference'] as String?,
-      transRef: data['transRef'] as String?,
-      amount: _parseDouble(data['transAmount']),
-      currency: data['currency'] as String?,
-      processorFee: _parseDouble(data['processorFee']),
-      message: data['errorMessage'] as String?,
-      callbackUrl: data['callbackUrl'] as String?,
+      reference: reference,
+      transRef: transRef,
+      amount: amount,
+      currency: currency,
+      processorFee: processorFee,
+      message: message,
+      callbackUrl: callbackUrl,
       authorizationType: _parseInt(data['authorizationType']),
       redirectOnError: _parseInt(data['redirectOnError']),
-      status: _parseInt(data['status']),
+      status: status,
     );
+  }
+
+  /// Parse query parameters from callback URL.
+  static Map<String, String> _parseCallbackUrl(String? url) {
+    if (url == null || url.isEmpty) return {};
+    try {
+      final uri = Uri.parse(url);
+      return uri.queryParameters;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static String? _parseString(dynamic value) {
+    if (value == null) return null;
+    final str = value.toString();
+    return str.isEmpty ? null : str;
   }
 
   static double? _parseDouble(dynamic value) {

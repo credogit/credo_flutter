@@ -138,7 +138,8 @@ class CredoClient {
           }
         }
 
-        final error = body['message'] as String? ?? 'Invalid response from server';
+        final error =
+            body['message'] as String? ?? 'Invalid response from server';
         CredoLogger.error('API', 'Initialization failed', error);
 
         return PaymentInitResult.failure(

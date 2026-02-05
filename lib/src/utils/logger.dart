@@ -15,10 +15,7 @@ class CredoLogger {
     if (!_enabled) return;
 
     final timestamp = DateTime.now().toIso8601String().substring(11, 23);
-    developer.log(
-      '[$timestamp] $message',
-      name: 'CredoSDK:$category',
-    );
+    developer.log('[$timestamp] $message', name: 'CredoSDK:$category');
   }
 
   /// Log an info message.
@@ -74,7 +71,9 @@ class CredoLogger {
   }) {
     if (!_enabled) return;
 
-    final durationStr = duration != null ? ' (${duration.inMilliseconds}ms)' : '';
+    final durationStr = duration != null
+        ? ' (${duration.inMilliseconds}ms)'
+        : '';
     final buffer = StringBuffer()
       ..writeln('╔══════════════════════════════════════════════════════════')
       ..writeln('║ RESPONSE$durationStr')

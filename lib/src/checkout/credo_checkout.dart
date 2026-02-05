@@ -101,10 +101,7 @@ class CredoCheckout {
   }) {
     return _openCheckout(
       context,
-      CredoCheckoutConfig(
-        checkoutUrl: checkoutUrl,
-        timeout: timeout,
-      ),
+      CredoCheckoutConfig(checkoutUrl: checkoutUrl, timeout: timeout),
     );
   }
 

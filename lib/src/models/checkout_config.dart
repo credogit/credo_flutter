@@ -8,8 +8,5 @@ class CredoCheckoutConfig {
   /// Null = no timeout.
   final Duration? timeout;
 
-  const CredoCheckoutConfig({
-    required this.checkoutUrl,
-    this.timeout,
-  });
+  const CredoCheckoutConfig({required this.checkoutUrl, this.timeout});
 }

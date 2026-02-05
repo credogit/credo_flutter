@@ -82,28 +82,28 @@ if (result.isSuccess) {
 
 ### CredoCheckout.configure()
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `publicKey` | `String` | Yes | Your Credo public key |
-| `environment` | `CredoEnvironment` | No | `.demo` or `.live` (default: `.live`) |
-| `debug` | `bool` | No | Enable debug logging (default: `false`) |
+| Parameter     | Type               | Required | Description                             |
+| ------------- | ------------------ | -------- | --------------------------------------- |
+| `publicKey`   | `String`           | Yes      | Your Credo public key                   |
+| `environment` | `CredoEnvironment` | No       | `.demo` or `.live` (default: `.live`)   |
+| `debug`       | `bool`             | No       | Enable debug logging (default: `false`) |
 
 ### PaymentInitConfig
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `amount` | `int` | Yes | Amount in lowest currency unit (kobo/cents) |
-| `email` | `String` | Yes | Customer email address |
-| `currency` | `Currency` | Yes | `.ngn` or `.usd` |
-| `bearer` | `FeeBearer` | Yes | `.customer` or `.merchant` |
-| `reference` | `String?` | No | Unique transaction reference |
-| `channels` | `List<PaymentChannel>?` | No | Allowed payment channels |
-| `customerPhoneNumber` | `String?` | No | Customer phone number |
-| `customerFirstName` | `String?` | No | Customer first name |
-| `customerLastName` | `String?` | No | Customer last name |
-| `callbackUrl` | `String?` | No | URL for redirect after payment |
-| `metadata` | `TransactionMetadata?` | No | Additional transaction data |
-| `narration` | `String?` | No | Transaction description |
+| Parameter             | Type                    | Required | Description                                 |
+| --------------------- | ----------------------- | -------- | ------------------------------------------- |
+| `amount`              | `int`                   | Yes      | Amount in lowest currency unit (kobo/cents) |
+| `email`               | `String`                | Yes      | Customer email address                      |
+| `currency`            | `Currency`              | Yes      | `.ngn` or `.usd`                            |
+| `bearer`              | `FeeBearer`             | Yes      | `.customer` or `.merchant`                  |
+| `reference`           | `String?`               | No       | Unique transaction reference                |
+| `channels`            | `List<PaymentChannel>?` | No       | Allowed payment channels                    |
+| `customerPhoneNumber` | `String?`               | No       | Customer phone number                       |
+| `customerFirstName`   | `String?`               | No       | Customer first name                         |
+| `customerLastName`    | `String?`               | No       | Customer last name                          |
+| `callbackUrl`         | `String?`               | No       | URL for redirect after payment              |
+| `metadata`            | `TransactionMetadata?`  | No       | Additional transaction data                 |
+| `narration`           | `String?`               | No       | Transaction description                     |
 
 ### Payment Channels
 
@@ -158,27 +158,27 @@ switch (result.status) {
 
 ### CheckoutResult Properties
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `status` | `CheckoutStatus` | `success`, `failed`, `cancelled`, `unknown` |
-| `transaction` | `TransactionDetails?` | Transaction details from gateway |
-| `fieldErrors` | `Map<String, String>?` | Field-specific validation errors |
-| `reference` | `String?` | Transaction reference (convenience getter) |
-| `isSuccess` | `bool` | Whether payment succeeded |
-| `isFailure` | `bool` | Whether payment failed |
-| `isCancelled` | `bool` | Whether user cancelled |
-| `hasFieldErrors` | `bool` | Whether validation errors exist |
+| Property         | Type                   | Description                                 |
+| ---------------- | ---------------------- | ------------------------------------------- |
+| `status`         | `CheckoutStatus`       | `success`, `failed`, `cancelled`, `unknown` |
+| `transaction`    | `TransactionDetails?`  | Transaction details from gateway            |
+| `fieldErrors`    | `Map<String, String>?` | Field-specific validation errors            |
+| `reference`      | `String?`              | Transaction reference (convenience getter)  |
+| `isSuccess`      | `bool`                 | Whether payment succeeded                   |
+| `isFailure`      | `bool`                 | Whether payment failed                      |
+| `isCancelled`    | `bool`                 | Whether user cancelled                      |
+| `hasFieldErrors` | `bool`                 | Whether validation errors exist             |
 
 ### TransactionDetails Properties
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `reference` | `String?` | Merchant transaction reference |
-| `transRef` | `String?` | Credo transaction reference |
-| `amount` | `double?` | Transaction amount |
-| `currency` | `String?` | Currency code |
-| `processorFee` | `double?` | Fee charged |
-| `message` | `String?` | Status message |
+| Property       | Type      | Description                    |
+| -------------- | --------- | ------------------------------ |
+| `reference`    | `String?` | Merchant transaction reference |
+| `transRef`     | `String?` | Credo transaction reference    |
+| `amount`       | `double?` | Transaction amount             |
+| `currency`     | `String?` | Currency code                  |
+| `processorFee` | `double?` | Fee charged                    |
+| `message`      | `String?` | Status message                 |
 
 ## Advanced Features
 
@@ -248,6 +248,7 @@ CredoCheckout.configure(
 ```
 
 This logs:
+
 - HTTP requests and responses
 - WebView navigation events
 - Gateway messages
@@ -342,7 +343,3 @@ class PaymentPage extends StatelessWidget {
   }
 }
 ```
-
-## License
-
-MIT

@@ -1,10 +1,11 @@
 name: credo_flutter
-description: "Official Credo Flutter SDK for launching hosted checkout and receiving payment status."
+description: "Official Credo checkout SDK for Flutter."
 
 version: 0.0.1
 homepage: https://github.com/memoye/credo_flutter
 # repository: https://github.com/credohq/credo_flutter
 # issue_tracker: https://github.com/credohq/credo_flutter/issues
+license: BSD-3-Clause
 
 environment:
   sdk: ^3.9.2
@@ -20,6 +21,13 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+
+topics: 
+  - payments
+  - checkout
+  - flutter
+  - fintech
+  - sdk
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
