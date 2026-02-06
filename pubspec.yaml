@@ -2,9 +2,9 @@ name: credo_flutter
 description: "Official Credo checkout SDK for Flutter."
 
 version: 0.0.1
-homepage: https://github.com/memoye/credo_flutter
-# repository: https://github.com/credohq/credo_flutter
-# issue_tracker: https://github.com/credohq/credo_flutter/issues
+homepage: https://docs.credocentral.com
+repository: https://github.com/credogit/credo_flutter
+issue_tracker: https://github.com/credogit/credo_flutter/issues
 license: BSD-3-Clause
 
 environment:
