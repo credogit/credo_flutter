@@ -1,14 +1,13 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../api/credo_client.dart';
 import '../models/checkout_config.dart';
 import '../models/checkout_result.dart';
 import '../models/payment_config.dart';
 import '../utils/logger.dart';
+import 'credo_webview.dart';
 
 class CredoCheckout {
   static CredoClient? _client;
@@ -139,110 +138,12 @@ class _CredoCheckoutPage extends StatefulWidget {
 }
 
 class _CredoCheckoutPageState extends State<_CredoCheckoutPage> {
-  late final WebViewController _controller;
-  Timer? _timeoutTimer;
   bool _completed = false;
   bool _isLoading = true;
 
-  @override
-  void initState() {
-    super.initState();
-
-    CredoLogger.webview('Initializing WebView');
-
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel(
-        'CredoSDK',
-        onMessageReceived: (message) {
-          _handleMessage(message.message);
-        },
-      )
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (url) {
-            CredoLogger.webview('Page started loading', url);
-            if (mounted) setState(() => _isLoading = true);
-          },
-          onPageFinished: (url) async {
-            CredoLogger.webview('Page finished loading', url);
-            CredoLogger.webview('Injecting JavaScript bridge');
-            await _controller.runJavaScript(_bridgeScript);
-            if (mounted) setState(() => _isLoading = false);
-          },
-          onWebResourceError: (error) {
-            CredoLogger.error(
-              'WebView',
-              'Resource error: ${error.description}',
-              'Code: ${error.errorCode}, Type: ${error.errorType}',
-            );
-          },
-        ),
-      )
-      ..loadRequest(Uri.parse(widget.config.checkoutUrl));
-
-    CredoLogger.webview('Loading URL', widget.config.checkoutUrl);
-
-    if (widget.config.timeout != null) {
-      CredoLogger.info(
-        'Checkout',
-        'Timeout set: ${widget.config.timeout!.inSeconds}s',
-      );
-      _timeoutTimer = Timer(widget.config.timeout!, () {
-        CredoLogger.checkout('Checkout timed out');
-        _finish(CheckoutResult.unknown());
-      });
-    }
-  }
-
-  CheckoutResult _mapGatewayMessage(Map<String, dynamic> message) {
-    final data = message['data'] as Map<String, dynamic>?;
-    final transaction = data != null ? TransactionDetails.fromMap(data) : null;
-
-    switch (message['type']) {
-      case 'click.close':
-        return CheckoutResult.cancelled();
-
-      case 'transaction.successful':
-        return CheckoutResult.success(transaction: transaction!);
-
-      case 'transaction.failed':
-        return CheckoutResult.failed(transaction: transaction);
-
-      default:
-        return CheckoutResult.unknown(transaction: transaction);
-    }
-  }
-
-  void _handleMessage(String raw) {
-    CredoLogger.webview('Received postMessage', raw);
-
-    try {
-      final decoded = jsonDecode(raw);
-
-      if (decoded is Map<String, dynamic>) {
-        CredoLogger.checkout(
-          'Gateway message: ${decoded['type']}',
-          decoded['data'] as Map<String, dynamic>?,
-        );
-        final result = _mapGatewayMessage(decoded);
-        _finish(result);
-      }
-    } catch (e) {
-      CredoLogger.error('WebView', 'Failed to parse message', e);
-    }
-  }
-
   void _finish(CheckoutResult result, {bool shouldPop = true}) {
     if (_completed) return;
-
     _completed = true;
-    _timeoutTimer?.cancel();
-
-    CredoLogger.checkout('Checkout completed', {
-      'status': result.status.name,
-      'reference': result.reference,
-    });
 
     widget.completer.complete(result);
 
@@ -251,20 +152,16 @@ class _CredoCheckoutPageState extends State<_CredoCheckoutPage> {
     }
   }
 
+  void _handleBackOrSwipe() {
+    _finish(CheckoutResult.cancelled(), shouldPop: false);
+  }
+
   @override
   void dispose() {
-    _timeoutTimer?.cancel();
-
     if (!_completed) {
       widget.completer.complete(CheckoutResult.cancelled());
     }
-
     super.dispose();
-  }
-
-  void _handleBackOrSwipe() {
-    // System already popped the route, don't pop again
-    _finish(CheckoutResult.cancelled(), shouldPop: false);
   }
 
   @override
@@ -280,7 +177,13 @@ class _CredoCheckoutPageState extends State<_CredoCheckoutPage> {
         appBar: AppBar(toolbarHeight: 0),
         body: Stack(
           children: [
-            WebViewWidget(controller: _controller),
+            CredoWebview(
+              checkoutUrl: widget.config.checkoutUrl,
+              onResult: (result) => _finish(result),
+              onLoadingChanged: (loading) =>
+                  setState(() => _isLoading = loading),
+              timeout: widget.config.timeout,
+            ),
             if (_isLoading)
               const ColoredBox(
                 color: Colors.white,
@@ -291,33 +194,4 @@ class _CredoCheckoutPageState extends State<_CredoCheckoutPage> {
       ),
     );
   }
-
-  String get _bridgeScript => '''
-(function () {
-  function forward(message) {
-    try {
-      if (window.CredoSDK && window.CredoSDK.postMessage) {
-        window.CredoSDK.postMessage(JSON.stringify(message));
-      }
-    } catch (e) {}
-  }
-
-  function patch(target) {
-    if (!target || !target.postMessage) return;
-
-    const original = target.postMessage;
-
-    target.postMessage = function(message, targetOrigin, transfer) {
-      forward(message);
-      return original.apply(this, arguments);
-    };
-  }
-
-  patch(window);
-  patch(window.parent);
-  if (window.parent && window.parent.parent) {
-    patch(window.parent.parent);
-  }
-})();
-''';
 }

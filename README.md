@@ -180,6 +180,73 @@ switch (result.status) {
 | `processorFee` | `double?` | Fee charged                    |
 | `message`      | `String?` | Status message                 |
 
+## CredoWebview Widget
+
+For full control over how the checkout is presented, use `CredoWebview` directly. Embed it in a modal bottom sheet, a custom page with your own AppBar, or anywhere in your widget tree.
+
+### In a Modal Bottom Sheet
+
+```dart
+showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (sheetContext) => SizedBox(
+    height: MediaQuery.of(sheetContext).size.height * 0.9,
+    child: Column(
+      children: [
+        AppBar(
+          title: const Text('Checkout'),
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.pop(sheetContext),
+          ),
+        ),
+        Expanded(
+          child: CredoWebview(
+            checkoutUrl: checkoutUrl,
+            onResult: (result) {
+              Navigator.pop(sheetContext);
+              // Handle result
+            },
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+```
+
+### In a Custom Page
+
+```dart
+Scaffold(
+  appBar: AppBar(title: const Text('Pay')),
+  body: CredoWebview(
+    checkoutUrl: checkoutUrl,
+    onResult: (result) {
+      Navigator.pop(context);
+      // Handle result
+    },
+    onLoadingChanged: (isLoading) {
+      // Show/hide your own loading indicator
+    },
+    timeout: const Duration(minutes: 5),
+  ),
+)
+```
+
+### CredoWebview Properties
+
+| Parameter          | Type                           | Required | Description                                |
+| ------------------ | ------------------------------ | -------- | ------------------------------------------ |
+| `checkoutUrl`      | `String`                       | Yes      | The checkout URL to load                   |
+| `onResult`         | `ValueChanged<CheckoutResult>` | Yes      | Called exactly once when checkout completes |
+| `onLoadingChanged` | `ValueChanged<bool>?`          | No       | Called when loading state changes           |
+| `timeout`          | `Duration?`                    | No       | Auto-complete with `unknown` after timeout |
+
+> **Note:** `CredoWebview` does not require `configure()` — it works with any valid checkout URL.
+
 ## Advanced Features
 
 ### Split Payments

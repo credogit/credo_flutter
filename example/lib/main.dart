@@ -40,7 +40,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
 
-  final _pages = const [ProductPage(), UrlCheckoutPage()];
+  final _pages = const [ProductPage(), UrlCheckoutPage(), CustomCheckoutPage()];
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +59,11 @@ class _HomePageState extends State<HomePage> {
             icon: Icon(Icons.link_outlined),
             selectedIcon: Icon(Icons.link),
             label: 'URL Checkout',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.widgets_outlined),
+            selectedIcon: Icon(Icons.widgets),
+            label: 'Custom',
           ),
         ],
       ),
@@ -86,7 +91,7 @@ class _ProductPageState extends State<ProductPage> {
     final result = await CredoCheckout.pay(
       context,
       PaymentInitConfig(
-        amount: 250000, // ₦2,500.00 in kobo
+        amount: 250000,
         email: 'customer@example.com',
         currency: Currency.ngn,
         bearer: FeeBearer.customer,
@@ -97,14 +102,7 @@ class _ProductPageState extends State<ProductPage> {
     if (!mounted) return;
     setState(() => _loading = false);
 
-    _showResultSheet(result);
-  }
-
-  void _showResultSheet(CheckoutResult result) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => ResultSheet(result: result),
-    );
+    _showResultSheet(context, result);
   }
 
   @override
@@ -116,7 +114,6 @@ class _ProductPageState extends State<ProductPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Product Image
             Container(
               height: 280,
               decoration: BoxDecoration(
@@ -128,8 +125,6 @@ class _ProductPageState extends State<ProductPage> {
               ),
             ),
             const SizedBox(height: 24),
-
-            // Product Info
             const Text(
               'Wireless Headphones',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -149,8 +144,6 @@ class _ProductPageState extends State<ProductPage> {
               ),
             ),
             const SizedBox(height: 32),
-
-            // Buy Button
             FilledButton(
               onPressed: _loading ? null : _buyProduct,
               style: FilledButton.styleFrom(
@@ -171,8 +164,6 @@ class _ProductPageState extends State<ProductPage> {
                   : const Text('Buy Now', style: TextStyle(fontSize: 16)),
             ),
             const SizedBox(height: 16),
-
-            // Info text
             Text(
               'Uses CredoCheckout.pay() to initialize and open checkout',
               textAlign: TextAlign.center,
@@ -222,14 +213,7 @@ class _UrlCheckoutPageState extends State<UrlCheckoutPage> {
     if (!mounted) return;
     setState(() => _loading = false);
 
-    _showResultSheet(result);
-  }
-
-  void _showResultSheet(CheckoutResult result) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => ResultSheet(result: result),
-    );
+    _showResultSheet(context, result);
   }
 
   @override
@@ -241,7 +225,6 @@ class _UrlCheckoutPageState extends State<UrlCheckoutPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -266,8 +249,6 @@ class _UrlCheckoutPageState extends State<UrlCheckoutPage> {
               ),
             ),
             const SizedBox(height: 24),
-
-            // URL Input
             TextField(
               controller: _controller,
               decoration: InputDecoration(
@@ -283,8 +264,6 @@ class _UrlCheckoutPageState extends State<UrlCheckoutPage> {
               onSubmitted: (_) => _openCheckout(),
             ),
             const SizedBox(height: 24),
-
-            // Open Button
             FilledButton(
               onPressed: _loading ? null : _openCheckout,
               style: FilledButton.styleFrom(
@@ -305,8 +284,6 @@ class _UrlCheckoutPageState extends State<UrlCheckoutPage> {
                   : const Text('Open Checkout', style: TextStyle(fontSize: 16)),
             ),
             const SizedBox(height: 16),
-
-            // Info text
             Text(
               'Uses CredoCheckout.open() — no SDK configuration required',
               textAlign: TextAlign.center,
@@ -314,6 +291,212 @@ class _UrlCheckoutPageState extends State<UrlCheckoutPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Custom Checkout Page - Demonstrates CredoWebview widget
+// ─────────────────────────────────────────────────────────────────────────────
+
+class CustomCheckoutPage extends StatefulWidget {
+  const CustomCheckoutPage({super.key});
+
+  @override
+  State<CustomCheckoutPage> createState() => _CustomCheckoutPageState();
+}
+
+class _CustomCheckoutPageState extends State<CustomCheckoutPage> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _openInModal() {
+    final url = _controller.text.trim();
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a checkout URL')),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => _CheckoutSheet(
+        checkoutUrl: url,
+        onResult: (result) {
+          Navigator.pop(sheetContext);
+          _showResultSheet(context, result);
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Custom'), centerTitle: true),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.teal.shade50,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                children: [
+                  Icon(Icons.widgets, size: 48, color: Colors.teal.shade400),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'CredoWebview Widget',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Embed the checkout WebView anywhere — in a modal, a custom page, or inline. You control the presentation.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            TextField(
+              controller: _controller,
+              decoration: InputDecoration(
+                labelText: 'Checkout URL',
+                hintText: 'https://pay.credodemo.com/v4/...',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                prefixIcon: const Icon(Icons.link),
+              ),
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _openInModal(),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _openInModal,
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                backgroundColor: Colors.teal,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                'Open in Modal Sheet',
+                style: TextStyle(fontSize: 16),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Uses CredoWebview widget inside a modal bottom sheet',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A modal sheet that wraps CredoWebview with a custom header.
+class _CheckoutSheet extends StatefulWidget {
+  final String checkoutUrl;
+  final ValueChanged<CheckoutResult> onResult;
+
+  const _CheckoutSheet({
+    required this.checkoutUrl,
+    required this.onResult,
+  });
+
+  @override
+  State<_CheckoutSheet> createState() => _CheckoutSheetState();
+}
+
+class _CheckoutSheetState extends State<_CheckoutSheet> {
+  bool _isLoading = true;
+  bool _resultDelivered = false;
+
+  void _handleResult(CheckoutResult result) {
+    if (_resultDelivered) return;
+    _resultDelivered = true;
+    widget.onResult(result);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.92,
+      child: Column(
+        children: [
+          // Custom header
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () =>
+                      _handleResult(CheckoutResult.cancelled()),
+                ),
+                const Expanded(
+                  child: Text(
+                    'Checkout',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 48),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+
+          // WebView
+          Expanded(
+            child: Stack(
+              children: [
+                CredoWebview(
+                  checkoutUrl: widget.checkoutUrl,
+                  onResult: _handleResult,
+                  onLoadingChanged: (loading) =>
+                      setState(() => _isLoading = loading),
+                ),
+                if (_isLoading)
+                  const ColoredBox(
+                    color: Colors.white,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -414,8 +597,15 @@ class _InfoRow extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Utilities
+// Shared helpers
 // ─────────────────────────────────────────────────────────────────────────────
+
+void _showResultSheet(BuildContext context, CheckoutResult result) {
+  showModalBottomSheet(
+    context: context,
+    builder: (context) => ResultSheet(result: result),
+  );
+}
 
 String _generateRef({int length = 20}) {
   const chars =
